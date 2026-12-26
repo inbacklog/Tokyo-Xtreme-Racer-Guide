@@ -73,21 +73,18 @@ test("both languages offer GitHub and Discord without sharing player data", () =
     const urls = Object.fromEntries(links.map(([, id, href]) => [id, href]));
     assert.equal(urls.issueForm, "https://github.com/inbacklog/Tokyo-Xtreme-Racer-Guide/issues/new?template=change-request.yml");
     assert.match(urls.discordInvite, /^https:\/\/discord\.gg\/[a-zA-Z0-9_-]+$/);
+    assert.ok(read("README.md").includes("(" + urls.discordInvite + ")"), "The guide and README should use the same invitation");
     assert.equal(urls.discordChannel, "https://discord.com/channels/1586337367948533763/1586337368879800433");
-    const expires = card.match(/data-expires="([^"]+)"/)[1];
-    let time = Date.parse(expires) - 1000;
-    assert.ok(Number.isFinite(time));
-    const ui = {feedbackDialog: {addEventListener() {}, showModal() { this.open = true; }},
-      discordInvite: {dataset: {expires}}, openFeedback: {}, feedbackClose: {}, inviteExpired: {}};
+    assert.doesNotMatch(card, /data-expires|inviteExpired/);
+    for (const [html] of links) assert.doesNotMatch(html, /\shidden\b/);
+    const ui = {feedbackDialog: {addEventListener() {}, showModal() { this.open = true; }, close() { this.open = false; }},
+      openFeedback: {}, feedbackClose: {}};
     const code = page.slice(page.indexOf("function setupFeedback()"), page.indexOf("\nsetupSupport();"));
-    vm.runInNewContext(code, {$: id => ui[id], document: {addEventListener() {}}, Date: {parse: Date.parse, now: () => time}});
+    vm.runInNewContext(code, {$: id => ui[id]});
     ui.openFeedback.onclick();
-    assert.equal(ui.discordInvite.hidden, false);
-    assert.equal(ui.inviteExpired.hidden, true);
-    time += 1000;
-    ui.openFeedback.onclick();
-    assert.equal(ui.discordInvite.hidden, true);
-    assert.equal(ui.inviteExpired.hidden, false);
+    assert.equal(ui.feedbackDialog.open, true);
+    ui.feedbackClose.onclick();
+    assert.equal(ui.feedbackDialog.open, false);
   }
   assert.match(read(".github/ISSUE_TEMPLATE/change-request.yml"), /Never attach game saves/);
 });

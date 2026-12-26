@@ -669,11 +669,10 @@ footer.storage{padding-right:60px}
   <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
   <span><strong>GitHub Issues</strong><small>Άνοιξε ένα αίτημα και παρακολούθησε την εξέλιξή του με λογαριασμό GitHub.</small></span>
  </a>
- <a id="discordInvite" class="feedback-way" href="https://discord.gg/HXbJMGK6G" data-expires="2027-01-25T10:59:33Z" target="_blank" rel="noopener noreferrer">
+ <a id="discordInvite" class="feedback-way" href="https://discord.gg/8eQCWWUEzm" target="_blank" rel="noopener noreferrer">
   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 11h.2M12 11h.2M16 11h.2"/></svg>
   <span><strong>Discord</strong><small>Μπες στο #change-requests με λογαριασμό Discord. Δεν χρειάζεσαι GitHub.</small></span>
  </a>
- <p id="inviteExpired" hidden>Η πρόσκληση Discord για νέα μέλη έχει λήξει.</p>
  <a id="discordChannel" href="https://discord.com/channels/1586337367948533763/1586337368879800433" target="_blank" rel="noopener noreferrer">Είσαι ήδη μέλος; Άνοιξε το #change-requests ↗</a>
  <p id="feedbackPrivacy" class="feedback-privacy">Οι προτάσεις είναι δημόσιες. Κράτησε ιδιωτικά το save, το Steam ID και το QR σύνδεσης του κινητού.</p>
 </dialog>
@@ -2429,19 +2428,14 @@ function setupSupport(){
  }
 }
 function setupFeedback(){
- const dialog=$("feedbackDialog"),invite=$("discordInvite");
- const checkExpiry=()=>{
-   invite.hidden=Date.now()>=Date.parse(invite.dataset.expires);
-   $("inviteExpired").hidden=!invite.hidden
- };
- $("openFeedback").onclick=()=>{checkExpiry();dialog.showModal()};
+ const dialog=$("feedbackDialog");
+ $("openFeedback").onclick=()=>dialog.showModal();
  $("feedbackClose").onclick=()=>dialog.close();
  dialog.addEventListener("click",event=>{
    if(event.target!==dialog)return;
    const r=dialog.getBoundingClientRect();
    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()
  });
- document.addEventListener("visibilitychange",()=>{if(dialog.open&&!document.hidden)checkExpiry()})
 }
 setupFeedback();
 setupSupport();
