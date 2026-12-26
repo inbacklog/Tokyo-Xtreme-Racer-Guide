@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env*
+*.log
+*.zip
+*.tmp
+*.bak
+*.sav*
+SaveGames/
+progress.js*
+private/
+.DS_Store
+Thumbs.db

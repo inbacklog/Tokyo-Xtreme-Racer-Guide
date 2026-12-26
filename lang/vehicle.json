@@ -1,0 +1,16 @@
+[
+  ["Πινακίδα ", "Plate "],
+  ["Έκδοση Custom", "Custom edition"],
+  ["Αλλαγμένος κινητήρας", "Engine swap"],
+  ["Εργοστασιακό tuning", "Stock tuning"],
+  ["Ύψος ", "Ride height "],
+  ["Neon ενεργό", "Neon on"],
+  ["Χωρίς Neon", "No neon"],
+  ["Με Aero", "Aero fitted"],
+  ["Χωρίς αλλαγή Aero", "Stock aero"],
+  ["Εργοστασιακό χρώμα", "Stock paint"],
+  ["Ενεργή αύρα", "Aura on"],
+  ["Χωρίς αύρα", "No aura"],
+  ["Έχεις ", "Equipped "],
+  ["Λείπει ", "Missing "]
+]

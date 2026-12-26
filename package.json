@@ -1,0 +1,15 @@
+{
+  "name": "txr-guide",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unofficial Tokyo Xtreme Racer guide with optional read-only local save sync.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node start.cjs",
+    "localize": "node tools/localize.cjs",
+    "build": "node tools/build-site.cjs",
+    "test": "node tools/localize.cjs --check && node start.test.cjs && node txr-sync/vehicles.test.cjs && node txr-sync/tiers.test.cjs && node --test tests/public.test.cjs"
+  }
+}
