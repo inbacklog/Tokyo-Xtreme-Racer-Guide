@@ -1,6 +1,11 @@
 [
   ["Πρότεινε αλλαγή","Request a change"],
-  ["Δημόσια πρόταση στο GitHub","Open a public request on GitHub"],
+  ["Στείλε μια ιδέα, διόρθωση ή αναφορά σφάλματος στα ελληνικά ή στα αγγλικά.","Share an idea, suggest a correction or report a bug in English or Greek."],
+  ["Άνοιξε ένα αίτημα και παρακολούθησε την εξέλιξή του με λογαριασμό GitHub.","Use your GitHub account to open a request and track its progress."],
+  ["Μπες στο #change-requests με λογαριασμό Discord. Δεν χρειάζεσαι GitHub.","Join #change-requests with your Discord account. No GitHub account needed."],
+  ["Η πρόσκληση Discord για νέα μέλη έχει λήξει.","The Discord invite for new members has expired."],
+  ["Είσαι ήδη μέλος; Άνοιξε το #change-requests ↗","Already a member? Open #change-requests ↗"],
+  ["Οι προτάσεις είναι δημόσιες. Κράτησε ιδιωτικά το save, το Steam ID και το QR σύνδεσης του κινητού.","Feedback is public. Keep your save, Steam ID and phone pairing QR code private."],
   ["Κέρασέ με έναν καφέ","Buy me a coffee"],
   ["Άνοιγμα Buy Me a Coffee ↗","Open Buy Me a Coffee ↗"],
   ["Αντιγραφή διεύθυνσης Lightning","Copy Lightning address"],

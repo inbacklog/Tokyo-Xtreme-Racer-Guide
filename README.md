@@ -56,13 +56,20 @@ Phone access starts off. Sharing uses local HTTP, without encryption. Anyone on 
 
 ## Feedback
 
-[Request a change](https://github.com/inbacklog/Tokyo-Xtreme-Racer-Guide/issues/new?template=change-request.yml) in English or Greek, or [check existing requests](https://github.com/inbacklog/Tokyo-Xtreme-Racer-Guide/issues). Requests are public and require a GitHub account. Please keep saves, Steam IDs and pairing links private.
+Choose **Request a change** in the [guide](https://inbacklog.github.io/Tokyo-Xtreme-Racer-Guide/) to report a bug, suggest a correction or share an idea in English or Greek.
+
+- Use the [GitHub issue form](https://github.com/inbacklog/Tokyo-Xtreme-Racer-Guide/issues/new?template=change-request.yml) to track your request or [check existing requests](https://github.com/inbacklog/Tokyo-Xtreme-Racer-Guide/issues).
+- With a Discord account, use the invitation in the guide. Existing members can go straight to [#change-requests](https://discord.com/channels/1586337367948533763/1586337368879800433). No GitHub account is needed for Discord.
+
+Feedback is public. Please keep saves, Steam IDs and pairing links private.
 
 ## Optional support
 
 The ☕ button in the lower-right corner opens [Buy Me a Coffee](https://buymeacoffee.com/inbacklog) and Bitcoin Lightning options. Both QR images are bundled with the guide. All features are free.
 
 ## Development
+
+The Discord invitation hides automatically at its expiry time. To renew it, update the `href` and UTC `data-expires` values on `#discordInvite` in `el.html`, regenerate the English page and publish a new build.
 
 Run commands from this directory. The English page is generated from `el.html` and the translation pairs in `lang/`. Edit those sources, regenerate, and include the updated `index.html` in the same change.
 

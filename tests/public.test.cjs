@@ -64,11 +64,30 @@ test("first visit is English, the switch remembers both choices and preserves de
   assert.equal(visit("index.html", "./").destination, undefined);
 });
 
-test("both languages link to the public change form without passing player data", () => {
+test("both languages offer GitHub and Discord without sharing player data", () => {
   for (const file of ["index.html", "el.html"]) {
-    const link = read(file).match(/<a class="feedback" href="([^"]+)"[^>]*>/);
-    assert.equal(link[1], "https://github.com/inbacklog/Tokyo-Xtreme-Racer-Guide/issues/new?template=change-request.yml");
-    assert.match(link[0], /rel="noopener noreferrer"/);
+    const page = read(file);
+    const card = page.match(/<dialog id="feedbackDialog"[^>]*>([\s\S]*?)<\/dialog>/)[1];
+    const links = [...card.matchAll(/<a id="([^"]+)"[^>]+href="([^"]+)"[^>]*>/g)];
+    for (const [html] of links) assert.match(html, /rel="noopener noreferrer"/);
+    const urls = Object.fromEntries(links.map(([, id, href]) => [id, href]));
+    assert.equal(urls.issueForm, "https://github.com/inbacklog/Tokyo-Xtreme-Racer-Guide/issues/new?template=change-request.yml");
+    assert.match(urls.discordInvite, /^https:\/\/discord\.gg\/[a-zA-Z0-9_-]+$/);
+    assert.equal(urls.discordChannel, "https://discord.com/channels/1586337367948533763/1586337368879800433");
+    const expires = card.match(/data-expires="([^"]+)"/)[1];
+    let time = Date.parse(expires) - 1000;
+    assert.ok(Number.isFinite(time));
+    const ui = {feedbackDialog: {addEventListener() {}, showModal() { this.open = true; }},
+      discordInvite: {dataset: {expires}}, openFeedback: {}, feedbackClose: {}, inviteExpired: {}};
+    const code = page.slice(page.indexOf("function setupFeedback()"), page.indexOf("\nsetupSupport();"));
+    vm.runInNewContext(code, {$: id => ui[id], document: {addEventListener() {}}, Date: {parse: Date.parse, now: () => time}});
+    ui.openFeedback.onclick();
+    assert.equal(ui.discordInvite.hidden, false);
+    assert.equal(ui.inviteExpired.hidden, true);
+    time += 1000;
+    ui.openFeedback.onclick();
+    assert.equal(ui.discordInvite.hidden, true);
+    assert.equal(ui.inviteExpired.hidden, false);
   }
   assert.match(read(".github/ISSUE_TEMPLATE/change-request.yml"), /Never attach game saves/);
 });
