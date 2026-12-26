@@ -16,7 +16,7 @@ function dictionary(name) {
 }
 
 function english() {
-  const source = read("index.html");
+  const source = read("el.html");
   const page = new Map(dictionary("page"));
   const terms = new Map(["rivals", "rewards", "tiers", "app"].flatMap(dictionary));
   const scripts = source.indexOf("<!--TXR-HOST-->");
@@ -33,7 +33,7 @@ function english() {
   const checks = JSON.stringify(dictionary("vehicle"));
   const result = localized
     .replace('<html lang="el">', '<html lang="en">')
-    .replace('lang="en" hreflang="en" href="en.html"', 'lang="el" hreflang="el" href="index.html"')
+    .replace('lang="en" hreflang="en" href="index.html"', 'lang="el" hreflang="el" href="el.html"')
     .replace('</svg>English</a>', '</svg>Ελληνικά</a>')
     .replaceAll('"el-GR"', '"en-GB"')
     .replace("function vehicleLabel(value){return value}", () =>
@@ -48,11 +48,11 @@ function english() {
 }
 
 function check() {
-  if (read("en.html") !== english()) throw new Error("Regenerate en.html with node tools/localize.cjs");
+  if (read("index.html") !== english()) throw new Error("Regenerate index.html with node tools/localize.cjs");
 }
 
 if (require.main === module) {
   if (process.argv.includes("--check")) check();
-  else fs.writeFileSync(path.join(root, "en.html"), english());
+  else fs.writeFileSync(path.join(root, "index.html"), english());
 }
 module.exports = { check };

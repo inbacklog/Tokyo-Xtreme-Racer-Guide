@@ -1,0 +1,21 @@
+name: Request a change
+description: Suggest a feature, correct guide information or report a bug.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Greek are both welcome.
+
+        **This request will be public.** Never attach game saves or share private information, including Steam IDs or phone pairing links.
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you like to change?
+      description: Describe your idea or tell us what happened and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Helpful details
+      description: Include any relevant stage, rival, car, game version, browser or steps to reproduce the problem.

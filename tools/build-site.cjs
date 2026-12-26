@@ -5,7 +5,7 @@ const path = require("node:path");
 const { check } = require("./localize.cjs");
 const root = path.resolve(__dirname, "..");
 const out = path.join(root, "dist");
-const assets = ["index.html", "en.html", "txr-sync/reader.js", "txr-sync/vehicles.js",
+const assets = ["index.html", "en.html", "el.html", "txr-sync/reader.js", "txr-sync/vehicles.js",
   "assets/buymeacoffee-qr.png", "assets/wallet-of-satoshi-qr.png"];
 const folders = ["txr-sync", "assets"];
 
@@ -26,7 +26,8 @@ for (const folder of folders) {
   prepare(path.join(out, folder), folder + "/");
 }
 for (const asset of assets) {
-  const source = path.join(root, asset);
+  // Keep the original /en.html URL working as an explicit English link.
+  const source = path.join(root, asset === "en.html" ? "index.html" : asset);
   if (!fs.lstatSync(source).isFile()) throw Error("Expected a regular file for " + asset);
   fs.copyFileSync(source, path.join(out, asset));
 }

@@ -1,6 +1,6 @@
 # Tokyo Xtreme Racer guide
 
-[Open guide in English](https://inbacklog.github.io/Tokyo-Xtreme-Racer-Guide/en.html) · [Άνοιγμα στα Ελληνικά](https://inbacklog.github.io/Tokyo-Xtreme-Racer-Guide/)
+[Open guide in English](https://inbacklog.github.io/Tokyo-Xtreme-Racer-Guide/en.html) · [Άνοιγμα στα Ελληνικά](https://inbacklog.github.io/Tokyo-Xtreme-Racer-Guide/el.html)
 
 Find your next race in Tokyo Xtreme Racer (2025). The guide covers 51 bosses, 72 Wanderers and 53 teams, with separate requirements for appearing on the map and accepting a race. Check rewards, follow prerequisite wins and compare 162 cars, including 71 fixed builds and 6 guest DLC entries.
 
@@ -8,7 +8,7 @@ An unofficial community project, unaffiliated with Genki. Available in **English
 
 ## Start without installing anything
 
-Open the hosted guide in a browser and pick your language. For offline use, extract the entire download, then open [en.html](en.html) for English or [index.html](index.html) for Greek. Keep the `txr-sync` folder next to both pages. Manual tracking works offline.
+The [guide](https://inbacklog.github.io/Tokyo-Xtreme-Racer-Guide/) opens in English on first visit. Use the language switch at the top to change it. The site remembers this choice in the same browser when local storage is available. For offline use, extract the entire download, then open [index.html](index.html) for English or [el.html](el.html) for Greek. Keep the `txr-sync` folder next to both pages. Manual tracking works offline.
 
 1. Pick **My Stage** and check off wins. Completed entries move to the bottom.
 2. Select **Ready to race** for likely matches. **Needs checking** highlights unknown conditions. **Locked** lists missing prerequisites.
@@ -22,7 +22,7 @@ Choose **Link save** on the computer where you play. On Windows, paste `%LOCALAP
 
 ## Γρήγορη εκκίνηση
 
-Άνοιξε τη σελίδα στον browser ή το [index.html](index.html) από τον αποσυμπιεσμένο φάκελο. Στο PC πάτησε **Σύνδεση save**, διάλεξε αυτόματη ενημέρωση ή εφάπαξ φόρτωση και επίλεξε το **UserData_00.sav**. Το **Για κόντρα** δείχνει ποιοι πληρούν τους γνωστούς όρους. Μπορείς επίσης να ορίσεις χειροκίνητα το Stage και τις νίκες σου. Για ζωντανή ενημέρωση του κινητού από το PC, άνοιξε τον προαιρετικό τοπικό οδηγό **TXR-Guide.cmd** με Node.js 20+ και επίλεξε **Κινητό → Ενεργοποίηση QR** στο ίδιο έμπιστο Wi-Fi.
+Άνοιξε τη σελίδα στον browser ή το [el.html](el.html) από τον αποσυμπιεσμένο φάκελο. Στο PC πάτησε **Σύνδεση save**, διάλεξε αυτόματη ενημέρωση ή εφάπαξ φόρτωση και επίλεξε το **UserData_00.sav**. Το **Για κόντρα** δείχνει ποιοι πληρούν τους γνωστούς όρους. Μπορείς επίσης να ορίσεις χειροκίνητα το Stage και τις νίκες σου. Για ζωντανή ενημέρωση του κινητού από το PC, άνοιξε τον προαιρετικό τοπικό οδηγό **TXR-Guide.cmd** με Node.js 20+ και επίλεξε **Κινητό → Ενεργοποίηση QR** στο ίδιο έμπιστο Wi-Fi.
 
 ## Optional desktop helper for automatic discovery and phone pairing
 
@@ -54,13 +54,17 @@ Phone access starts off. Sharing uses local HTTP, without encryption. Anyone on 
 - Manual progress, settings and extra checkmarks are stored in browser storage when available. They are separate from save-derived wins. A different browser, origin, port or local file can have different notes.
 - No analytics or externally hosted scripts. Source and support links open external services when followed. Avoid attaching real saves, session links or unredacted screenshots to issue reports.
 
+## Feedback
+
+[Request a change](https://github.com/inbacklog/Tokyo-Xtreme-Racer-Guide/issues/new?template=change-request.yml) in English or Greek, or [check existing requests](https://github.com/inbacklog/Tokyo-Xtreme-Racer-Guide/issues). Requests are public and require a GitHub account. Please keep saves, Steam IDs and pairing links private.
+
 ## Optional support
 
 The ☕ button in the lower-right corner opens [Buy Me a Coffee](https://buymeacoffee.com/inbacklog) and Bitcoin Lightning options. Both QR images are bundled with the guide. All features are free.
 
 ## Development
 
-Run commands from this directory. The English page is generated from `index.html` and the translation pairs in `lang/`. Edit those sources, regenerate, and include the updated `en.html` in the same change.
+Run commands from this directory. The English page is generated from `el.html` and the translation pairs in `lang/`. Edit those sources, regenerate, and include the updated `index.html` in the same change.
 
 ```sh
 node tools/localize.cjs
@@ -72,7 +76,7 @@ node --test tests/public.test.cjs
 node tools/build-site.cjs
 ```
 
-With npm, the corresponding shortcuts are `npm run localize`, `npm test` and `npm run build`. Tests use synthetic inputs and loopback sockets. The build creates **dist/** with two pages, two local reader scripts and two QR images. Publish only that directory for static hosting. Automatic discovery and phone pairing require running the helper locally.
+With npm, the corresponding shortcuts are `npm run localize`, `npm test` and `npm run build`. Tests use synthetic inputs and loopback sockets. The build creates **dist/** with the English and Greek pages, an English alias at /en.html, two local reader scripts and two QR images. Publish only that directory for static hosting. Automatic discovery and phone pairing require running the helper locally.
 
 ## GitHub Pages
 

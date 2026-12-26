@@ -74,9 +74,9 @@ function buildService({read=makeReader(),interfaces=networks}={}){
      try{
        if(req.headers.host!==authority||!req.url.startsWith(prefix))return deny();
        const route=req.url.slice(prefix.length);
-       if(req.method==="GET"&&["","index.html","en.html"].includes(route)){
+       if(req.method==="GET"&&["","index.html","en.html","el.html"].includes(route)){
          const conf=mobile?{role:"phone"}:{role:"pc",admin};
-         const html=fs.readFileSync(path.join(ROOT_DIR,route||"index.html"),"utf8").replace(/<script src="txr-sync\/(vehicles|reader)\.js"><\/script>/g,"")
+         const html=fs.readFileSync(path.join(ROOT_DIR,route==="el.html"?"el.html":"index.html"),"utf8").replace(/<script src="txr-sync\/(vehicles|reader)\.js"><\/script>/g,"")
             .replace("<!--TXR-HOST-->",'<script>window.txrHost='+JSON.stringify(conf)+'</script>');
          return reply(200,"text/html",html)
        }

@@ -25,7 +25,52 @@ test("English and Greek have the same roster, stage gates and control IDs", () =
     assert.equal(entries.filter(x => "lead" in x).length, 53);
     return {entries, controls};
   }
-  assert.deepEqual(inventory("en.html"), inventory("index.html"));
+  assert.deepEqual(inventory("el.html"), inventory("index.html"));
+});
+
+test("first visit is English, the switch remembers both choices and preserves deep links", () => {
+  const saved = new Map();
+  function visit(file, urlPath, blocked = false) {
+    const page = read(file);
+    const [, lang, href] = page.match(/class="language" lang="[^"]+" hreflang="(\w+)" href="([^"]+)"/);
+    const link = {hreflang: lang, href, addEventListener(event, fn) { this[event] = fn; }};
+    const url = new URL(urlPath, "https://example.invalid/Tokyo-Xtreme-Racer-Guide/");
+    let destination;
+    const browser = {
+      location: {protocol: url.protocol, pathname: url.pathname, search: url.search, hash: url.hash,
+        replace(relative) { destination = new URL(relative, url).href; }},
+      document: {querySelector() { return link; }, addEventListener(name, fn) { if (name === "DOMContentLoaded") fn(); }},
+      localStorage: {
+        getItem(key) { if (blocked) throw Error(); return saved.get(key); },
+        setItem(key, value) { if (blocked) throw Error(); saved.set(key, value); }
+      }
+    };
+    vm.runInNewContext(page.match(/<script>([\s\S]*?)<\/script>/)[1], browser);
+    return {link, destination};
+  }
+  assert.match(read("index.html"), /<html lang="en">/);
+  const first = visit("index.html", "./#b3");
+  assert.equal(first.destination, undefined);
+  first.link.click();
+  assert.equal(first.link.href + first.link.hash, "el.html#b3");
+  assert.equal(visit("index.html", "./?from=link#b3").destination,
+    "https://example.invalid/Tokyo-Xtreme-Racer-Guide/el.html?from=link#b3");
+  assert.equal(visit("index.html", "en.html").destination, undefined);
+  assert.equal(visit("index.html", "index.html", true).destination, undefined);
+  visit("index.html", "./", true).link.click();
+  const greek = visit("el.html", "el.html");
+  assert.equal(greek.destination, undefined);
+  greek.link.click();
+  assert.equal(visit("index.html", "./").destination, undefined);
+});
+
+test("both languages link to the public change form without passing player data", () => {
+  for (const file of ["index.html", "el.html"]) {
+    const link = read(file).match(/<a class="feedback" href="([^"]+)"[^>]*>/);
+    assert.equal(link[1], "https://github.com/inbacklog/Tokyo-Xtreme-Racer-Guide/issues/new?template=change-request.yml");
+    assert.match(link[0], /rel="noopener noreferrer"/);
+  }
+  assert.match(read(".github/ISSUE_TEMPLATE/change-request.yml"), /Never attach game saves/);
 });
 
 test("release tree contains no saves, progress exports, private paths or Steam IDs", () => {
@@ -107,7 +152,7 @@ test("static guide uses local assets and reads the same data offline as the help
 });
 
 test("browser-only loading refreshes on return, handles denied access and stops on disconnect", async () => {
-  const html = read("en.html");
+  const html = read("index.html");
   const bytes = syntheticInput();
   let modified = 100, opens = 0, fileInputs = 0, tick, resume;
   const example = () => ({
@@ -186,14 +231,14 @@ test("loopback helper protects progress and shares only on an explicit local req
   assert.equal(conf.role, "pc");
   assert.ok(conf.admin);
   async function checkLanguages(rootURL, home, mobile) {
-    for (const [file, lang, other] of [["index.html", "el", "en.html"], ["en.html", "en", "index.html"]]) {
+    for (const [file, lang, other] of [["index.html", "en", "el.html"], ["en.html", "en", "el.html"], ["el.html", "el", "index.html"]]) {
       const url = rootURL + file;
       const response = await request(url);
       assert.equal(response.status, 200);
       const body = await response.text();
       assert.ok(body.includes(`<html lang="${lang}"`), "Wrong language in " + file);
-      if (lang === "el") assert.ok(body === home, "Index differs from default page");
-      const link = body.match(/<a\b[^>]*\shref=["']([^"']*\b(?:index|en)\.html)["']/i);
+      if (lang === "en") assert.ok(body === home, "Index differs from default page");
+      const link = body.match(/<a\b[^>]*\shref=["']([^"']*\b(?:index|el)\.html)["']/i);
       assert.ok(link && new URL(link[1], url).href === rootURL + other, "Language link must preserve the session path");
       assert.ok(body.includes(mobile ? '"role":"phone"' : '"role":"pc"'));
       assert.equal(body.includes(conf.admin), !mobile);
@@ -231,7 +276,7 @@ test("loopback helper protects progress and shares only on an explicit local req
     assert.equal((await request(prefix + "assets/unlisted.png", session)).status, 404);
   assert.equal(mobile.hostname, "127.0.0.1");
   assert.notEqual(mobile.pathname, "/");
-  for (const route of ["state", "index.html", "en.html"])
+  for (const route of ["state", "index.html", "en.html", "el.html"])
     assert.equal((await request(mobile.origin + "/" + route)).ok, false);
   const phone = await (await request(sharing.url)).text();
   await checkLanguages(sharing.url, phone, true);
