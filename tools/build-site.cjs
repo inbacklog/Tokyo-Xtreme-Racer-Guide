@@ -20,7 +20,19 @@ function hostedPage(html, file) {
   const lang = file === "el.html" ? "el" : "en";
   if (!html.includes(`<html lang="${lang}">`) || !html.includes("</head>") || html.includes('rel="canonical"'))
     throw Error("Check language and head metadata for " + file);
-  return html.replace("</head>", `<link rel="canonical" href="${canonical[lang]}">\n${alternates}\n</head>`);
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const description = html.match(/<meta name="description" content="([^"]+)">/)?.[1];
+  if (!title || !description) throw Error("Missing public page title or description for " + file);
+  return html.replace("</head>", `<meta name="google-site-verification" content="cE4ZDIx_DZV0cOD-iOKXIGiniRvqIOQNCiGxolsGly8" />
+<link rel="canonical" href="${canonical[lang]}">
+${alternates}
+<meta property="og:type" content="website">
+<meta property="og:url" content="${canonical[lang]}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:locale" content="${lang === "el" ? "el_GR" : "en_GB"}">
+<meta name="twitter:card" content="summary">
+</head>`);
 }
 
 function prepare(dir, prefix = "") {
