@@ -27,7 +27,8 @@
  })
 })();
 </script>
-<title>Tokyo Xtreme Racer 2025 • Bosses, Wanderers and teams</title>
+<title>Tokyo Xtreme Racer (2025) Guide – Bosses and Wanderers</title>
+<meta name="description" content="Find out when bosses and Wanderers appear and accept a race in Tokyo Xtreme Racer (2025). Check unlocks by stage, compare 162 cars and track your save.">
 <style>
 :root{color-scheme:dark;--road:#10192d;--sky:#111c36;--ink:#f3f6ff;--silver:#bac9e0;--paint:#94eedf;--sun:#ffbf91;--rule:#33415c;--panel:#192742;--font:"Segoe UI",Tahoma,Arial,sans-serif;--display:Bahnschrift,"Arial Narrow","Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--road);font:16px/1.49 var(--font);font-variant-numeric:tabular-nums}a{color:var(--paint);text-underline-offset:.2em}a:hover{color:white}button,input,select{font:inherit;color:inherit;accent-color:var(--paint)}button,select{cursor:pointer}button,select,input[type="search"]{line-height:1.35;background:var(--panel);border:1px solid #465775;padding:9px 12px;border-radius:6px;min-height:42px}
@@ -251,7 +252,9 @@ button:hover,select:hover{border-color:var(--paint)}:focus-visible{outline:3px s
 .save-panel p,#saveAlert{font-size:14px;color:var(--silver);line-height:1.55;max-width:95ch;margin:6px 0}
 .save-panel button,.save-panel select{font-size:14px}
 .sync-options,#lanControls,#lanOn{margin:12px 0}
-#startPhone,#chooseSave{background:var(--paint);color:#08202b;font-weight:600}
+#startPhone,#chooseSave,#reconnectSave{background:var(--paint);color:#08202b;font-weight:600}
+#rememberOption{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;width:fit-content;margin-top:12px}
+#rememberSave{margin:0}
 #phoneQR{display:block;background:white;max-width:100%;height:auto}
 #lanOn>div{flex:1;min-width:210px}
 #phoneLink{overflow-wrap:anywhere;font-weight:600}
@@ -493,7 +496,7 @@ footer.storage{padding-right:60px}
 </div></header>
 <main class="wrap">
 <div class="quick">
-<p id="intro"></p>
+<p id="intro">Check appearance and race requirements for 51 bosses, 72 Wanderers and 53 teams.</p>
 <nav class="tools" aria-label="Shortcuts"><button class="textbtn short" data-go="b3">Bloodhound</button><button class="textbtn short" data-go="b12">Trance Drive</button><button class="textbtn" id="openTiers" type="button" aria-controls="tiers" aria-expanded="false">Car tiers</button><button class="textbtn" data-open="rewards">Unlocks</button><button class="textbtn" data-open="how">How to play</button><button class="textbtn" data-open="cars">Buying guide</button><button class="textbtn" data-open="finale">Secret ending</button><button class="textbtn" data-open="extra">DLC</button></nav>
 </div>
 <section id="tiers" hidden aria-labelledby="tiersTitle">
@@ -534,7 +537,7 @@ footer.storage{padding-right:60px}
 <section class="save-tools" aria-label="Connect to the game">
 <div class="save-strip">
 <div class="save-line"><span id="saveLamp"></span><strong id="saveLabel">Driver progress</strong><span id="saveBrief"></span></div>
-<div class="save-actions"><button type="button" class="textbtn" id="syncToggle" aria-expanded="false" aria-controls="syncPanel">Link save</button><button type="button" class="textbtn" id="phoneToggle" aria-expanded="false" aria-controls="phonePanel">Phone</button></div>
+<div class="save-actions"><button type="button" id="reconnectSave" hidden>Reconnect save</button><button type="button" class="textbtn" id="syncToggle" aria-expanded="false" aria-controls="syncPanel">Link save</button><button type="button" class="textbtn" id="phoneToggle" aria-expanded="false" aria-controls="phonePanel">Phone</button></div>
 </div>
 <details class="vehicle" id="vehicle" hidden>
 <summary><span>My car</span><strong id="vehicleName"></strong><span id="vehicleBrief"></span><span>Equipment</span></summary>
@@ -544,9 +547,10 @@ footer.storage{padding-right:60px}
 </details>
 <div id="syncPanel" class="save-panel" hidden>
 <h2>In-game progress</h2><p id="syncText"></p>
+<label id="rememberOption" hidden><input type="checkbox" id="rememberSave" autocomplete="off" aria-describedby="savePrivacy">Remember this save in this browser</label>
 <div class="sync-options"><button type="button" id="manualMode">Manual progress</button><button type="button" id="chooseSave">Select UserData_00.sav</button><button type="button" class="textbtn" id="singleSave" hidden>Load once</button><button type="button" id="reloadSave" class="textbtn">Refresh</button><button type="button" class="textbtn" id="stopService" hidden>Stop service</button><button type="button" class="textbtn" id="forgetSave" hidden>Disconnect file</button><input type="file" id="fileInput" accept=".sav" hidden></div>
 <div id="saveGuide" hidden><p>On Windows, paste this path into the address bar of the file picker. Open your numbered Steam folder and choose UserData_00.sav.</p><code>%LOCALAPPDATA%\TokyoXtremeRacer\Saved\SaveGames</code></div>
-<p id="savePrivacy">This tab reads the save locally. Nothing is uploaded. Choose the file again after refreshing or switching languages.</p><p id="sourceHelp"></p><p id="saveWhen"></p>
+<p id="savePrivacy">The guide reads your save locally. Nothing is uploaded.</p><p id="sourceHelp"></p><p id="saveWhen"></p>
 </div>
 <div class="save-panel" id="phonePanel" hidden>
 <h2>Guide on your phone</h2>
@@ -985,15 +989,61 @@ function vehicleLabel(value){
  return pair?pair[1]+value.slice(pair[0].length):value
 }
 const canLinkFile=typeof window.showOpenFilePicker==="function";
+const linkKey="txr25-guide-save-link-v1";
+let pendingFile=null,remembered=false,linkProblem="",linkChange=0;
+const canRemember=(()=>{
+ try{return !host&&canLinkFile&&!!window.indexedDB&&!!window.localStorage}catch{return false}
+})();
+// Only the read handle goes into IndexedDB. Never store the file or its contents.
+function fileLink(action,handle){
+ return new Promise((resolve,reject)=>{
+   const open=window.indexedDB.open(linkKey,1);
+   open.onupgradeneeded=()=>open.result.createObjectStore("links");
+   open.onerror=()=>reject(open.error);
+   open.onsuccess=()=>{
+     const db=open.result;
+     try{
+       const tx=db.transaction("links",action==="get"?"readonly":"readwrite");
+       const links=tx.objectStore("links");
+       const request=action==="put"?links.put(handle,"save"):action==="delete"?links.delete("save"):links.get("save");
+       tx.oncomplete=()=>resolve(request.result);
+       tx.onabort=()=>reject(tx.error)
+     }catch(error){reject(error)}
+     finally{db.close()}
+   }
+ })
+}
+async function rememberLink(handle){
+ const change=++linkChange;
+ linkProblem="";
+ if(!canRemember||(!handle&&!remembered))return;
+ try{
+   // Cancel auto-open synchronously, including a refresh during deletion or replacement.
+   window.localStorage.removeItem(linkKey);
+   remembered=true;
+   await fileLink(handle?"put":"delete",handle);
+   if(change!==linkChange)return;
+   if(handle)window.localStorage.setItem(linkKey,"1");
+   remembered=!!handle
+ }catch{
+   if(change!==linkChange)return;
+   $("rememberSave").checked=false;
+   linkProblem=handle?"This browser could not remember the link. Choose your save again on your next visit.":"The browser could not remove the link. Try again or clear the site data."
+ }
+ statusSave()
+}
 function statusSave(){
  const online=source==="server"||source==="handle";
  $("saveLamp").dataset.lit=!fromSave?"manual":online&&!readProblem?"live":"saved";
  $("saveLabel").textContent=fromSave?(readProblem?"Last valid save":online?"Live sync":"Save snapshot"):"Manual progress";
  $("saveBrief").textContent=fromSave?"Stage "+latest.stage+" · Day "+latest.stats.day+" · "+latest.stats.rivals+" rivals":"";
  $("saveWhen").textContent=latest?"Game saved · "+new Date(latest.mtime).toLocaleString("en-GB")+(multiSave?" · Using the most recent Steam profile.":""):"";
- $("syncToggle").textContent=fromSave?"Save settings":"Link save";
- $("saveAlert").textContent=readProblem;
- $("saveAlert").hidden=!readProblem;
+ if(pendingFile&&!fromSave)$("saveLabel").textContent="Save permission needed";
+ $("syncToggle").textContent=latest||remembered||pendingFile?"Save settings":"Link save";
+ $("reconnectSave").hidden=!pendingFile;
+ $("rememberOption").hidden=!canRemember||!window.parseTXRSave;
+ $("saveAlert").textContent=readProblem||linkProblem;
+ $("saveAlert").hidden=!readProblem&&!linkProblem;
  $("manualMode").textContent=fromSave?"Manual progress":"Use save";
  $("manualMode").hidden=!latest;
  $("chooseSave").hidden=!!host||!window.parseTXRSave;
@@ -1001,8 +1051,9 @@ function statusSave(){
  $("saveGuide").hidden=!!host||!!latest;
  if(!host)$("chooseSave").textContent=canLinkFile?"Link for automatic updates":"Load UserData_00.sav";
  $("reloadSave").hidden=!host&&!linkedFile;
- $("forgetSave").hidden=!!host||!latest;
+ $("forgetSave").hidden=!!host||!(latest||pendingFile||remembered);
  $("savePrivacy").hidden=!!host;
+ $("savePrivacy").textContent=$("rememberSave").checked?"The browser remembers only the file link. If prompted, allow access on every visit to reconnect automatically. Your save stays on your PC.":"The guide reads your save locally. Nothing is uploaded.";
  $("phoneToggle").hidden=remote;
  $("stopService").hidden=!desktop;
  $("syncText").textContent=fromSave?"Wins from your save have a locked ✓. You can mark extra wins until the game saves again. Your manual list stays separate.":"This browser stores your notes locally. The save view stays separate.";
@@ -1064,14 +1115,48 @@ let selectionVersion=0;
 async function readFileSave(file,kind,force=false,version=selectionVersion){
  if(!file||file.size<256||file.size>32*1024*1024)throw Error();
  if(version!==selectionVersion)return false;
- if(!force&&latest?.mtime===file.lastModified&&source===kind){readProblem="";statusSave();return}
+ if(!force&&latest?.mtime===file.lastModified&&source===kind){readProblem="";statusSave();return true}
  const bytes=await file.arrayBuffer();
  if(version!==selectionVersion)return false;
  receiveSave(window.parseTXRSave(bytes,file.lastModified),kind,force);
  return true
 }
+// Permission prompts require a click. Initial load and polling only check existing access.
+async function restoreLink(){
+ const version=selectionVersion;
+ try{if(window.localStorage.getItem(linkKey)!=="1")return}catch{return}
+ try{
+   remembered=true;
+   $("rememberSave").checked=true;
+   const handle=await fileLink("get");
+   if(version!==selectionVersion)return;
+   if(!handle){$("rememberSave").checked=false;await rememberLink(null);return}
+   const permission=await handle.queryPermission({mode:"read"});
+   if(version!==selectionVersion)return;
+   if(permission==="granted"){linkedFile=handle;await pollSave()}
+   else{pendingFile=handle;statusSave()}
+ }catch{
+   if(version!==selectionVersion)return;
+   readProblem="Linked save not found. Choose UserData_00.sav again in Save settings.";statusSave()
+ }
+}
+async function reconnectSave(){
+ if(!pendingFile)return;
+ const handle=pendingFile,version=++selectionVersion;
+ try{
+   const permission=await handle.requestPermission({mode:"read"});
+   if(version!==selectionVersion)return;
+   if(permission!=="granted")throw Error();
+   linkedFile=handle;pendingFile=null;
+   await pollSave()
+ }catch{
+   if(version!==selectionVersion)return;
+   readProblem="Access was blocked. Try again or choose the file in Save settings.";statusSave()
+ }
+}
 async function pollSave(){
  if(polling||(!host&&!linkedFile))return;
+ const version=selectionVersion;
  polling=true;
  try{
    if(host){
@@ -1080,20 +1165,32 @@ async function pollSave(){
      if(result.data)receiveSave(result.data,"server");
      readProblem=({missing:"Couldn’t find UserData_00.sav on the PC. The guide will try again automatically.",busy:"Game is saving…",retry:"Couldn’t finish reading the save. Retrying shortly."})[result.problem]||""
    }else if(linkedFile){
-     const version=selectionVersion;
      await readFileSave(await linkedFile.getFile(),"handle",false,version)
    }
- }catch{if(!host&&!linkedFile)return;readProblem=host?(remote?"Lost connection to the PC. Check Wi-Fi or scan the new QR code.":"Connection lost. Run TXR-Guide.cmd again."):"Can’t read the file. Try selecting UserData_00.sav again."}
+ }catch(error){
+   if(version!==selectionVersion)return;
+   if(host)readProblem=remote?"Lost connection to the PC. Check Wi-Fi or scan the new QR code.":"Connection lost. Run TXR-Guide.cmd again.";
+   else if(error.name==="NotAllowedError"){
+     pendingFile=linkedFile;linkedFile=null;readProblem="Save permission needed"
+   }else if(error.name==="NotFoundError"){
+     readProblem="Linked save not found. Choose UserData_00.sav again in Save settings."
+   }else readProblem="Can’t read the file. Try selecting UserData_00.sav again."
+ }
  finally{polling=false;statusSave()}
 }
 async function selectSave(){
  if(!canLinkFile){$("fileInput").click();return}
+ let version=selectionVersion;
  try{
    const [handle]=await window.showOpenFilePicker({multiple:false,types:[{description:"TXR UserData_00.sav",accept:{"application/octet-stream":[".sav"]}}]});
-   const version=++selectionVersion;
-   if(await readFileSave(await handle.getFile(),"handle",true,version)){linkedFile=handle;statusSave()}
+   if(version!==selectionVersion)return;
+   version=++selectionVersion;
+   if(await readFileSave(await handle.getFile(),"handle",true,version)&&version===selectionVersion){
+     linkedFile=handle;pendingFile=null;statusSave();
+     await rememberLink($("rememberSave").checked?handle:null)
+   }
  }catch(e){
-   if(e.name==="AbortError")return;
+   if(version!==selectionVersion||e.name==="AbortError")return;
    if(["SecurityError","TypeError","NotAllowedError"].includes(e.name)){
      readProblem="The browser blocked the link. Try Load once or select a copy of the file.";statusSave();return
    }
@@ -1131,15 +1228,24 @@ function toggleSourcePanel(phone){
  $("syncToggle").setAttribute("aria-expanded",String(!$("syncPanel").hidden));$("phoneToggle").setAttribute("aria-expanded",String(!$("phonePanel").hidden));
  if(phone&&open)devices()
 }
-function setupSync(){
+async function setupSync(){
  $("syncToggle").onclick=()=>toggleSourcePanel(false);$("phoneToggle").onclick=()=>toggleSourcePanel(true);
  $("manualMode").onclick=()=>{preferSave=!fromSave;writeList(viewKey,[preferSave]);activateProgress(preferSave)};
  $("startPhone").onclick=()=>devices("start");$("stopPhone").onclick=()=>devices("stop");
  $("singleSave").onclick=()=>$("fileInput").click();
  $("chooseSave").onclick=selectSave;$("reloadSave").onclick=pollSave;
- $("forgetSave").onclick=()=>{
-   selectionVersion++;linkedFile=null;latest=null;source="manual";readProblem="";
-   writeList(extraKey,[]);activateProgress(false);$("chooseSave").focus()
+ $("reconnectSave").onclick=reconnectSave;
+ $("rememberSave").onchange=async()=>{
+   const enabled=$("rememberSave").checked;
+   if(!enabled&&!linkedFile){selectionVersion++;pendingFile=null;readProblem=""}
+   statusSave();
+   if(!enabled||linkedFile)await rememberLink(enabled?linkedFile:null)
+ };
+ $("forgetSave").onclick=async()=>{
+   selectionVersion++;linkedFile=null;pendingFile=null;latest=null;source="manual";readProblem="";
+   $("rememberSave").checked=false;
+   writeList(extraKey,[]);activateProgress(false);$("chooseSave").focus();
+   await rememberLink(null)
  };
  $("stopService").onclick=async()=>{
   if(!confirm("Stop the service on your PC and disconnect your phone? Run TXR-Guide.cmd to start again."))return;
@@ -1151,13 +1257,18 @@ function setupSync(){
  };
  $("fileInput").onchange=async e=>{
    const f=e.target.files[0];e.target.value="";if(!f)return;
-   try{if(await readFileSave(f,"single",true,++selectionVersion)){linkedFile=null;statusSave()}}
-   catch{readProblem="File not recognized. Choose the Tokyo Xtreme Racer UserData_00.sav file.";statusSave()}
+   const version=++selectionVersion;
+   try{if(await readFileSave(f,"single",true,version)&&version===selectionVersion){
+     linkedFile=null;pendingFile=null;$("rememberSave").checked=false;statusSave();
+     await rememberLink(null)
+   }}
+   catch{if(version!==selectionVersion)return;readProblem="File not recognized. Choose the Tokyo Xtreme Racer UserData_00.sav file.";statusSave()}
  };
  statusSave();
  if(host){pollSave();if(desktop)requestGuide("devices").then(d=>{if(d.sharing)phoneView(d.sharing)}).catch(()=>{})}
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollSave()});
- setInterval(()=>{if(!document.hidden)pollSave()},6000)
+ setInterval(()=>{if(!document.hidden)pollSave()},6000);
+ if(canRemember&&window.parseTXRSave)await restoreLink()
 }
 
 const views={b:bosses,w:racers,r:teams};

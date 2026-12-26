@@ -167,20 +167,22 @@ test("static guide uses local assets and reads the same data offline as the help
   assert.throws(() => offline(webBytes.slice(0, -30)));
 });
 
-test("browser-only loading refreshes on return, handles denied access and stops on disconnect", async () => {
-  const html = read("index.html");
+function exampleSave(lastModified = 100) {
   const bytes = syntheticInput();
-  let modified = 100, opens = 0, fileInputs = 0, tick, resume;
-  const example = () => ({
-    size: bytes.length, lastModified: modified,
+  return {
+    size: bytes.length, lastModified,
     arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
-  });
-  const nodes = {};
-  const controls = id => nodes[id] ??= {dataset: {}, focus() {}, click() { fileInputs++; }};
-  const document = {hidden: false, addEventListener(name, fn) { if (name === "visibilitychange") resume = fn; }};
-  const window = {
-    showOpenFilePicker: async () => [{getFile: async () => { opens++; return example(); }}]
   };
+}
+
+async function openGuide(window, page = "index.html") {
+  const html = read(page);
+  let tick, resume;
+  const nodes = {};
+  const controls = id => nodes[id] ??= {dataset: {}, checked: false, clicks: 0, focus() {}, click() { this.clicks++; }};
+  controls("rememberSave");
+  controls("fileInput");
+  const document = {hidden: false, addEventListener(name, fn) { if (name === "visibilitychange") resume = fn; }};
   const browser = vm.createContext({
     window, document, TextDecoder, $: controls, setInterval(fn, ms) { assert.equal(ms, 6000); tick = fn; },
     host: undefined, desktop: false, remote: false, multiSave: false,
@@ -189,13 +191,22 @@ test("browser-only loading refreshes on return, handles denied access and stops 
   for (const script of ["vehicles", "reader"]) vm.runInContext(read("txr-sync/" + script + ".js"), browser);
   // Use the real page event handlers, replacing the full roster repaint with a status refresh.
   const section = (start, end) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)));
-  vm.runInContext([
+  await vm.runInContext([
     'let fromSave=false,latest=null,source="manual",readProblem="",polling=false,linkedFile=null,preferSave=true;',
     'function activateProgress(active){fromSave=active;statusSave()}',
     section("const canLinkFile=", "function activateProgress("),
     section("function receiveSave(", "const views="),
     'setupSync()'
   ].join("\n"), browser);
+  return {nodes, browser, document, tick, resume};
+}
+
+test("browser-only loading refreshes on return, handles denied access and stops on disconnect", async () => {
+  let modified = 100, opens = 0;
+  const window = {
+    showOpenFilePicker: async () => [{getFile: async () => { opens++; return exampleSave(modified); }}]
+  };
+  const {nodes, browser, document, tick, resume} = await openGuide(window);
   assert.equal(opens, 0);
   await nodes.chooseSave.onclick();
   assert.equal(nodes.saveLamp.dataset.lit, "live");
@@ -209,7 +220,7 @@ test("browser-only loading refreshes on return, handles denied access and stops 
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(opens, 2);
   assert.equal(vm.runInContext("latest.mtime", browser), modified);
-  nodes.forgetSave.onclick();
+  await nodes.forgetSave.onclick();
   tick();
   assert.equal(opens, 2);
   assert.equal(vm.runInContext("latest", browser), null);
@@ -218,11 +229,165 @@ test("browser-only loading refreshes on return, handles denied access and stops 
   assert.match(nodes.saveAlert.textContent, /Load once/);
   assert.equal(nodes.singleSave.hidden, false);
   nodes.singleSave.onclick();
-  assert.equal(fileInputs, 1);
-  await nodes.fileInput.onchange({target: {files: [example()]}});
+  assert.equal(nodes.fileInput.clicks, 1);
+  await nodes.fileInput.onchange({target: {files: [exampleSave()]}});
   assert.equal(nodes.saveLamp.dataset.lit, "saved");
   assert.equal(nodes.reloadSave.hidden, true);
   assert.equal(opens, 2);
+});
+
+// Each visit gets a fresh page. Only the browser's storage and permission state survive.
+function savedFileProfile() {
+  const entries = new Map(), prefs = new Map();
+  const counters = {pickers: 0, prompts: 0, reads: 0};
+  let permission = "granted", created = false;
+  const handle = {
+    kind: "file", name: "UserData_00.sav",
+    async queryPermission({mode = "read"} = {}) { assert.equal(mode, "read"); return permission; },
+    async requestPermission({mode = "read"} = {}) {
+      assert.equal(mode, "read");
+      counters.prompts++;
+      return permission = "granted";
+    },
+    async getFile() {
+      counters.reads++;
+      assert.equal(permission, "granted");
+      return exampleSave(counters.reads * 100);
+    }
+  };
+  const db = {
+    createObjectStore() { created = true; },
+    objectStoreNames: {contains: () => created},
+    close() {},
+    transaction() {
+      const tx = {objectStore: () => ({
+        get: key => ({result: entries.get(key)}),
+        put(value, key) { entries.set(key, value); return {result: key}; },
+        delete(key) { entries.delete(key); return {}; }
+      })};
+      queueMicrotask(() => tx.oncomplete());
+      return tx;
+    }
+  };
+  const indexedDB = {open() {
+    const request = {result: db};
+    queueMicrotask(() => {
+      if (!created) request.onupgradeneeded();
+      request.onsuccess();
+    });
+    return request;
+  }};
+  const localStorage = {
+    getItem: key => prefs.get(key) ?? null,
+    setItem(key, value) { prefs.set(key, String(value)); },
+    removeItem(key) { prefs.delete(key); }
+  };
+  const visit = page => openGuide({
+    indexedDB, localStorage,
+    async showOpenFilePicker() { counters.pickers++; return [handle]; }
+  }, page);
+  return {visit, counters, entries, handle, requirePrompt() { permission = "prompt"; }};
+}
+
+test("remembering a link is optional and disabling it leaves the current session live", async () => {
+  const {visit, entries, handle} = savedFileProfile();
+  const {nodes} = await visit();
+  assert.equal(nodes.rememberSave.checked, false);
+  await nodes.chooseSave.onclick();
+  assert.equal(entries.size, 0);
+  assert.equal((await visit()).nodes.saveLamp.dataset.lit, "manual");
+  nodes.rememberSave.checked = true;
+  await nodes.rememberSave.onchange();
+  assert.deepEqual([...entries.values()], [handle]);
+  nodes.rememberSave.checked = false;
+  await nodes.rememberSave.onchange();
+  assert.equal(entries.size, 0);
+  assert.equal(nodes.saveLamp.dataset.lit, "live");
+  assert.equal((await visit()).nodes.saveLamp.dataset.lit, "manual");
+});
+
+test("the guide restores fresh data across languages and only prompts on Reconnect", async () => {
+  const {visit, counters, entries, handle, requirePrompt} = savedFileProfile();
+  const {nodes} = await visit();
+  nodes.rememberSave.checked = true;
+  await nodes.rememberSave.onchange();
+  await nodes.chooseSave.onclick();
+  assert.deepEqual([...entries.values()], [handle]);
+  const greek = await visit("el.html");
+  assert.equal(greek.nodes.saveLamp.dataset.lit, "live");
+  assert.equal(vm.runInContext("latest.mtime", greek.browser), 200);
+  requirePrompt();
+  const next = await visit();
+  assert.equal(next.nodes.reconnectSave.hidden, false);
+  assert.equal(next.nodes.forgetSave.hidden, false);
+  next.tick();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(counters, {pickers: 1, prompts: 0, reads: 2});
+  await next.nodes.reconnectSave.onclick();
+  assert.equal(next.nodes.saveLamp.dataset.lit, "live");
+  assert.deepEqual(counters, {pickers: 1, prompts: 1, reads: 3});
+  await next.nodes.forgetSave.onclick();
+  assert.equal(entries.size, 0);
+  assert.equal((await visit()).nodes.saveLamp.dataset.lit, "manual");
+});
+
+test("Load once replaces a remembered link without persisting the snapshot", async () => {
+  const {visit, entries} = savedFileProfile();
+  const {nodes} = await visit();
+  nodes.rememberSave.checked = true;
+  await nodes.rememberSave.onchange();
+  await nodes.chooseSave.onclick();
+  assert.equal(entries.size, 1);
+  nodes.singleSave.onclick();
+  await nodes.fileInput.onchange({target: {files: [exampleSave(300)]}});
+  assert.equal(nodes.saveLamp.dataset.lit, "saved");
+  assert.equal(entries.size, 0);
+  assert.equal((await visit()).nodes.saveLamp.dataset.lit, "manual");
+});
+
+test("revoked permission never triggers a background prompt and disconnect cancels an outstanding request", async () => {
+  const {visit, handle, counters, entries} = savedFileProfile();
+  const {nodes, browser} = await visit();
+  nodes.rememberSave.checked = true;
+  await nodes.chooseSave.onclick();
+  handle.getFile = async () => { throw Object.assign(Error(), {name: "NotAllowedError"}); };
+  await nodes.reloadSave.onclick();
+  assert.equal(nodes.reconnectSave.hidden, false);
+  assert.equal(counters.prompts, 0);
+  assert.equal(vm.runInContext("latest.mtime", browser), 100);
+  let grant;
+  handle.requestPermission = () => new Promise(resolve => { grant = resolve; });
+  const reconnect = nodes.reconnectSave.onclick();
+  await nodes.forgetSave.onclick();
+  grant("granted");
+  await reconnect;
+  assert.equal(entries.size, 0);
+  assert.equal(vm.runInContext("linkedFile", browser), null);
+  assert.equal(nodes.reconnectSave.hidden, true);
+});
+
+test("an invalid replacement leaves the remembered link intact", async () => {
+  const {visit, entries, handle} = savedFileProfile();
+  const {nodes} = await visit();
+  nodes.rememberSave.checked = true;
+  await nodes.chooseSave.onclick();
+  await nodes.fileInput.onchange({target: {files: [{size: 5}]}});
+  assert.deepEqual([...entries.values()], [handle]);
+  assert.equal((await visit()).nodes.saveLamp.dataset.lit, "live");
+});
+
+test("a browser storage failure does not interrupt the linked session", async () => {
+  const {visit, counters} = savedFileProfile();
+  const {nodes, browser} = await visit();
+  browser.window.indexedDB.open = () => { throw Error("Storage denied"); };
+  nodes.rememberSave.checked = true;
+  await nodes.chooseSave.onclick();
+  assert.equal(nodes.rememberSave.checked, false);
+  assert.match(nodes.saveAlert.textContent, /could not remember/);
+  await nodes.reloadSave.onclick();
+  assert.equal(counters.reads, 2);
+  assert.equal(nodes.saveLamp.dataset.lit, "live");
+  assert.equal((await visit()).nodes.saveLamp.dataset.lit, "manual");
 });
 
 test("loopback helper protects progress and shares only on an explicit local request", async t => {

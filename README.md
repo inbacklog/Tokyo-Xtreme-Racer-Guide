@@ -14,13 +14,16 @@ The [guide](https://inbacklog.github.io/Tokyo-Xtreme-Racer-Guide/) opens in Engl
 2. Select **Ready to race** for likely matches. **Needs checking** highlights unknown conditions. **Locked** lists missing prerequisites.
 3. Open **Car tiers**, select a benchmark and click a model to compare. For tunable cars the selector changes Power Unit level. Custom cars retain their presets. Grades are estimates, and equal PS/t can still feel different on the road.
 
-Choose **Link save** on the computer where you play. On Windows, paste `%LOCALAPPDATA%\TokyoXtremeRacer\Saved\SaveGames` into the file picker, open the numbered Steam profile folder and select `UserData_00.sav`. The browser reads the selected file locally, without uploading it.
+On the computer where you play, open **Link save**. To reconnect after a refresh, a language switch or a new visit, check **Remember this save in this browser** and choose **Link for automatic updates**. On Windows, paste `%LOCALAPPDATA%\TokyoXtremeRacer\Saved\SaveGames` into the file picker, open the numbered Steam profile folder and select `UserData_00.sav`. You can also enable this later in **Save settings**.
 
 - **Link for automatic updates** in supported browsers such as desktop Chrome or Edge checks the file every six seconds while the tab is visible and again when you return to the tab.
 - **Load once** (or **Load UserData_00.sav**) reads a snapshot. Choose the file again to update it. If access to the game folder is restricted, use a copy.
-- Reselect the file after refreshing or changing language. **Disconnect file** returns to the manual list.
+- If the browser needs permission again, click **Reconnect save**. In Chrome, choose **Allow on every visit** when offered to reconnect automatically. Use this only in a trusted browser profile.
+- **Disconnect file** forgets the link and returns to the manual list. **Load once** also forgets the previous link after a successful import. Uncheck **Remember this save in this browser** to forget the link while keeping the current session live.
 
 ## Γρήγορη εκκίνηση
+
+Για να μη διαλέγεις ξανά αρχείο μετά από ανανέωση, αλλαγή γλώσσας ή νέα επίσκεψη, άνοιξε τη **Σύνδεση save**, τσέκαρε **Να θυμάται ο browser αυτό το save για αυτόματη σύνδεση** και πάτησε **Σύνδεση για αυτόματη ενημέρωση**. Αν χρειαστεί ξανά άδεια, πάτησε **Επανασύνδεση save**. Στον Chrome μπορείς να επιτρέψεις πρόσβαση σε κάθε επίσκεψη, αν εμφανιστεί η επιλογή. Η **Αποσύνδεση αρχείου** διαγράφει τη σύνδεση από τον οδηγό.
 
 Άνοιξε τη σελίδα στον browser ή το [el.html](el.html) από τον αποσυμπιεσμένο φάκελο. Στο PC πάτησε **Σύνδεση save**, διάλεξε αυτόματη ενημέρωση ή εφάπαξ φόρτωση και επίλεξε το **UserData_00.sav**. Το **Για κόντρα** δείχνει ποιοι πληρούν τους γνωστούς όρους. Μπορείς επίσης να ορίσεις χειροκίνητα το Stage και τις νίκες σου. Για ζωντανή ενημέρωση του κινητού από το PC, άνοιξε τον προαιρετικό τοπικό οδηγό **TXR-Guide.cmd** με Node.js 20+ και επίλεξε **Κινητό → Ενεργοποίηση QR** στο ίδιο έμπιστο Wi-Fi.
 
@@ -51,6 +54,7 @@ Phone access starts off. Sharing uses local HTTP, without encryption. Anyone on 
 ### Privacy
 
 - The guide reads saves without editing them. It never uploads the file. The optional helper holds a summary in memory and sends it only to the local guide and enabled phone sessions.
+- Remembering a save is optional. The guide stores a file handle in IndexedDB and a preference in local storage, without storing a copy of the save. Browser permissions apply to the site origin. To revoke access for the entire origin, use your browser’s site settings. Clearing site data also clears manual progress.
 - Manual progress, settings and extra checkmarks are stored in browser storage when available. They are separate from save-derived wins. A different browser, origin, port or local file can have different notes.
 - No analytics or externally hosted scripts. Source and support links open external services when followed. Avoid attaching real saves, session links or unredacted screenshots to issue reports.
 
@@ -81,7 +85,7 @@ node --test tests/public.test.cjs
 node tools/build-site.cjs
 ```
 
-With npm, the corresponding shortcuts are `npm run localize`, `npm test` and `npm run build`. Tests use synthetic inputs and loopback sockets. The build creates **dist/** with the English and Greek pages, an English alias at /en.html, two local reader scripts and two QR images. Publish only that directory for static hosting. Automatic discovery and phone pairing require running the helper locally.
+With npm, the corresponding shortcuts are `npm run localize`, `npm test` and `npm run build`. Tests use synthetic inputs and loopback sockets. The build creates **dist/** with the English and Greek pages, an English alias at /en.html, two local reader scripts, two QR images and a [sitemap](https://inbacklog.github.io/Tokyo-Xtreme-Racer-Guide/sitemap.xml). Publish only that directory for static hosting. If hosting a fork, set the public URL in `tools/build-site.cjs` before building. Automatic discovery and phone pairing require running the helper locally.
 
 ## GitHub Pages
 
