@@ -6,7 +6,8 @@ const ROOT_DIR=path.join(__dirname,"..");
 const ROOT=path.join(os.homedir(),"AppData","Local","TokyoXtremeRacer","Saved","SaveGames");
 const PORT=41754;
 const APP_ID="txr-guide-public-v1";
-const images=new Set(["assets/buymeacoffee-qr.png","assets/wallet-of-satoshi-qr.png"]);
+const images=new Set(["assets/buymeacoffee-qr.png","assets/wallet-of-satoshi-qr.png",
+  "assets/bitcoin-onchain-qr.png","assets/usdb-spark-qr.png"]);
 const secret=()=>crypto.randomBytes(24).toString("base64url");
 function candidates(){
  const files=[];

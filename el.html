@@ -444,6 +444,15 @@ body:has(#feedbackDialog[open]){overflow:hidden}
 #supportCard img{display:block;width:144px;height:144px;object-fit:contain;background:white;margin:10px auto;border-radius:6px}
 #supportCard .support-action{color:var(--paint);display:inline-flex;align-items:center;justify-content:center;min-height:36px;border:1px solid #4f7178;border-radius:6px;padding:6px 12px;text-decoration:none;background:#173444;font-weight:600;user-select:auto}
 #supportCard .support-action:hover{border-color:var(--paint)}
+.support-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}
+#supportCard .support-picker button{min-width:0;min-height:42px;padding:7px 3px;border-radius:10px;font:inherit;font-size:13px;font-weight:700;line-height:1.25;cursor:pointer;background:#1a2a44;color:var(--silver);border:1px solid #4f6381}
+#supportCard .support-picker [aria-pressed=true]{color:#152036;background:var(--sun);border-color:transparent}
+#supportCard [data-method][hidden]{display:none}
+#supportCard [data-method] img{image-rendering:pixelated}
+#supportCard [data-method] [dir=ltr]{display:block;overflow-wrap:anywhere;user-select:all;line-height:1.45}
+#supportCard [role=status]{font-size:13px;margin:9px 0 0;text-align:center}
+#supportCard [role=status]:empty{display:none}
+#supportCard [data-method] [dir=ltr]{font-size:13px;margin:6px auto}
 #copyStatus{color:var(--silver);margin-top:5px}
 #copyStatus:empty{display:none}
 footer.storage{padding-right:60px}
@@ -687,19 +696,38 @@ footer.storage{padding-right:60px}
   <h2 id="supportTitle">Κέρασέ με έναν καφέ</h2>
   <button id="supportClose" type="button" aria-label="Κλείσιμο">×</button>
  </div>
- <section>
+    <div class="support-picker" role="group" aria-labelledby="supportTitle">
+      <button type="button" data-support="coffee" aria-pressed="true">Buy Me a Coffee</button>
+      <button type="button" data-support="lightning" aria-pressed="false">BTC · Lightning</button>
+      <button type="button" data-support="bitcoin" aria-pressed="false">BTC · On-chain</button>
+      <button type="button" data-support="spark" aria-pressed="false">USDB · Spark</button>
+    </div>
+ <section data-method="coffee">
   <h3>Buy Me a Coffee</h3>
   <a href="https://buymeacoffee.com/inbacklog" target="_blank" rel="noopener noreferrer">buymeacoffee.com/inbacklog</a>
   <img src="assets/buymeacoffee-qr.png" width="144" height="144" loading="lazy" alt="Buy Me a Coffee QR">
   <a class="support-action" href="https://buymeacoffee.com/inbacklog" target="_blank" rel="noopener noreferrer">Άνοιγμα Buy Me a Coffee ↗</a>
  </section>
- <section>
+ <section data-method="lightning" hidden>
   <h3>Bitcoin Lightning</h3>
   <a id="lightningAddress" href="lightning:doableshrimp862@walletofsatoshi.com">doableshrimp862@walletofsatoshi.com</a>
   <img src="assets/wallet-of-satoshi-qr.png" width="144" height="144" loading="lazy" alt="Wallet of Satoshi Lightning QR">
-  <button class="support-action" type="button" id="copyLightning">Αντιγραφή διεύθυνσης Lightning</button>
-  <p id="copyStatus" role="status"></p>
+  <button class="support-action" type="button" id="copyLightning" data-address="lightningAddress">Αντιγραφή διεύθυνσης Lightning</button>
  </section>
+ <section data-method="bitcoin" hidden>
+  <h3>Bitcoin on-chain (BTC)</h3>
+  <a id="bitcoinAddress" dir="ltr" href="bitcoin:bc1psws0u5ezpcwfr4xezjljy08nwazll0nnzkyg2u2vaqlljaul0llq2q8q5e">bc1psws0u5ezpcwfr4xezjljy08nwazll0nnzkyg2u2vaqlljaul0llq2q8q5e</a>
+  <img src="assets/bitcoin-onchain-qr.png" width="144" height="144" loading="lazy" alt="Bitcoin on-chain QR">
+  <button class="support-action" type="button" data-address="bitcoinAddress">Αντιγραφή διεύθυνσης</button>
+ </section>
+ <section data-method="spark" hidden>
+  <h3>Bitcoin USD (USDB) · Spark</h3>
+  <span id="sparkAddress" dir="ltr">spark1pgss8affpsp7yc5jy24cr8xwq8rv404f5l4v590423gkyrgzgae99r3u3yvvdc</span>
+  <img src="assets/usdb-spark-qr.png" width="144" height="144" loading="lazy" alt="USDB · Spark QR">
+  <button class="support-action" type="button" data-address="sparkAddress">Αντιγραφή διεύθυνσης</button>
+  <p>Χρησιμοποίησε πορτοφόλι που υποστηρίζει USDB στο Spark.</p>
+ </section>
+ <p id="copyStatus" role="status"></p>
 </aside>
 </div>
 <!--TXR-HOST-->
@@ -2525,8 +2553,20 @@ function setupSupport(){
  for(const type of ["pointerdown","focusin"])document.addEventListener(type,event=>{
    if(!card.hidden&&!area.contains(event.target))show(false,false)
  });
- $("copyLightning").onclick=async()=>{
-   const address=$("lightningAddress");
+  for (const choice of card.querySelectorAll('[data-support]')) {
+    choice.addEventListener('click', () => {
+      for (const option of card.querySelectorAll('[data-support]')) {
+        option.setAttribute('aria-pressed', String(option === choice));
+      }
+      for (const pane of card.querySelectorAll('[data-method]')) {
+        pane.hidden = pane.dataset.method !== choice.dataset.support;
+      }
+      card.querySelector('[role=status]').textContent = '';
+      card.scrollTop = 0;
+    });
+  }
+ for(const button of card.querySelectorAll("[data-address]"))button.onclick=async()=>{
+   const address=$(button.dataset.address);
    try{
      await navigator.clipboard.writeText(address.textContent);
      $("copyStatus").textContent="Η διεύθυνση αντιγράφηκε."

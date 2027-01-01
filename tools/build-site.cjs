@@ -6,7 +6,8 @@ const { check } = require("./localize.cjs");
 const root = path.resolve(__dirname, "..");
 const out = path.join(root, "dist");
 const assets = ["index.html", "en.html", "el.html", "txr-sync/reader.js", "txr-sync/vehicles.js",
-  "assets/buymeacoffee-qr.png", "assets/wallet-of-satoshi-qr.png"];
+  "assets/buymeacoffee-qr.png", "assets/wallet-of-satoshi-qr.png",
+  "assets/bitcoin-onchain-qr.png", "assets/usdb-spark-qr.png"];
 const outputs = [...assets, "sitemap.xml"];
 const folders = ["txr-sync", "assets"];
 

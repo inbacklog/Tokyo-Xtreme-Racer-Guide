@@ -441,7 +441,8 @@ test("loopback helper protects progress and shares only on an explicit local req
   assert.ok(sharing?.url);
   const mobile = new URL(sharing.url);
   assert.match(page.headers.get("content-security-policy"), /img-src 'self' data:;/);
-  for (const route of ["assets/buymeacoffee-qr.png", "assets/wallet-of-satoshi-qr.png"]) {
+  for (const route of ["assets/buymeacoffee-qr.png", "assets/wallet-of-satoshi-qr.png",
+      "assets/bitcoin-onchain-qr.png", "assets/usdb-spark-qr.png"]) {
     const bytes = fs.readFileSync(path.join(root, route));
     assert.ok(bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")));
     for (const prefix of [base, sharing.url]) {
