@@ -2576,6 +2576,7 @@ function setupSupport(){
      selection.removeAllRanges();selection.addRange(range);
      $("copyStatus").textContent="Η διεύθυνση επιλέχθηκε. Πάτησε Αντιγραφή."
    }
+   if(button.getClientRects().length)card.scrollTop=card.scrollHeight
  }
 }
 function setupFeedback(){

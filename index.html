@@ -2580,6 +2580,7 @@ function setupSupport(){
      selection.removeAllRanges();selection.addRange(range);
      $("copyStatus").textContent="Address selected. Use Copy to copy it."
    }
+   if(button.getClientRects().length)card.scrollTop=card.scrollHeight
  }
 }
 function setupFeedback(){
